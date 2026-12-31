@@ -209,7 +209,7 @@ public final class MainActivity extends AppCompatActivity implements View.OnClic
                 toast(getString(R.string.demo_android_14_health_permission_hint));
             }
 
-            view.postDelayed(() ->
+            postDelayedIfAlive(view, () ->
                 XXPermissions.with(this)
                     .permission(PermissionLists.getReadSleepPermission())
                     .permission(PermissionLists.getReadActiveCaloriesBurnedPermission())
@@ -294,7 +294,7 @@ public final class MainActivity extends AppCompatActivity implements View.OnClic
                 toast(getString(R.string.demo_android_12_bluetooth_permission_hint));
             }
 
-            view.postDelayed(() ->
+            postDelayedIfAlive(view, () ->
                 XXPermissions.with(this)
                     .permission(PermissionLists.getBluetoothScanPermission())
                     .permission(PermissionLists.getBluetoothConnectPermission())
@@ -318,7 +318,7 @@ public final class MainActivity extends AppCompatActivity implements View.OnClic
                 toast(getString(R.string.demo_android_13_wifi_permission_hint));
             }
 
-            view.postDelayed(() ->
+            postDelayedIfAlive(view, () ->
                 XXPermissions.with(this)
                     .permission(PermissionLists.getNearbyWifiDevicesPermission())
                     .interceptor(new PermissionInterceptor())
@@ -354,7 +354,7 @@ public final class MainActivity extends AppCompatActivity implements View.OnClic
                 toast(getString(R.string.demo_android_10_read_media_location_permission_hint));
             }
 
-            view.postDelayed(() ->
+            postDelayedIfAlive(view, () ->
                 XXPermissions.with(this)
                     // 申请 ACCESS_MEDIA_LOCATION 的前提条件：
                     // 1. 如果 targetSdk >= 33，有两种方案选择（二选一）：
@@ -387,7 +387,7 @@ public final class MainActivity extends AppCompatActivity implements View.OnClic
                 toast(getString(R.string.demo_android_13_read_media_permission_hint));
             }
 
-            view.postDelayed(() ->
+            postDelayedIfAlive(view, () ->
                 XXPermissions.with(this)
                     // 不适配分区存储应该这样写
                     //.permission(PermissionLists.getManageExternalStoragePermission())
@@ -417,7 +417,7 @@ public final class MainActivity extends AppCompatActivity implements View.OnClic
                 toast(getString(R.string.demo_android_11_manage_storage_permission_hint));
             }
 
-            view.postDelayed(() ->
+            postDelayedIfAlive(view, () ->
                 XXPermissions.with(this)
                     // 适配分区存储应该这样写
                     //.permission(PermissionLists.getReadExternalStoragePermission())
@@ -510,7 +510,7 @@ public final class MainActivity extends AppCompatActivity implements View.OnClic
                 toast(getString(R.string.demo_android_13_post_notification_permission_hint));
             }
 
-            view.postDelayed(() ->
+            postDelayedIfAlive(view, () ->
                 XXPermissions.with(this)
                     .permission(PermissionLists.getPostNotificationsPermission())
                     .interceptor(new PermissionInterceptor())
@@ -631,7 +631,7 @@ public final class MainActivity extends AppCompatActivity implements View.OnClic
                 toast(getString(R.string.demo_android_14_full_screen_notifications_permission_hint));
             }
 
-            view.postDelayed(() ->
+            postDelayedIfAlive(view, () ->
                 XXPermissions.with(this)
                     // 请求全屏通知权限需要携带通知权限（发送通知权限或者通知服务权限任意一个即可）同时申请
                     .permission(PermissionLists.getPostNotificationsPermission())
@@ -952,5 +952,14 @@ public final class MainActivity extends AppCompatActivity implements View.OnClic
         } catch (Throwable t) {
             t.printStackTrace();
         }
+    }
+
+    private void postDelayedIfAlive(View view, Runnable action, long delayMillis) {
+        view.postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            action.run();
+        }, delayMillis);
     }
 }
